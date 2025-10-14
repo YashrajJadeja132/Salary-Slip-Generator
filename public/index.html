@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Salary Slip Generator</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        padding: 40px;
+        max-width: 500px;
+        width: 100%;
+      }
+
+      h3 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 30px;
+        font-size: 2em;
+        font-weight: 500;
+      }
+
+      .form-group {
+        margin-bottom: 25px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: #555;
+        font-weight: 500;
+      }
+
+      input[type="file"] {
+        width: 100%;
+        padding: 12px;
+        border: 2px dashed #ddd;
+        border-radius: 8px;
+        background: #f9f9f9;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      input[type="file"]:hover {
+        border-color: #667eea;
+        background: #f0f4ff;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 16px;
+        transition: border-color 0.3s ease;
+      }
+
+      input[type="text"]:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: #667eea;
+      }
+
+      .convert-btn {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+      }
+
+      .convert-btn:hover {
+        transform: translateY(-2px);
+      }
+
+      .convert-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .status {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        font-weight: 500;
+      }
+
+      .status.success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+
+      .status.error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+
+      .status.loading {
+        background: #d1ecf1;
+        color: #0c5460;
+        border: 1px solid #bee5eb;
+      }
+
+      .file-info {
+        margin-top: 10px;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 5px;
+        font-size: 14px;
+        color: #666;
+      }
+
+      .spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #667eea;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-right: 10px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .conversion-type {
+        display: flex;
+        margin-bottom: 30px;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .type-btn {
+        flex: 1;
+        padding: 15px;
+        border: none;
+        background: #f8f9fa;
+        color: #6c757d;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .type-btn.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+      }
+
+      .type-btn:hover:not(.active) {
+        background: #e9ecef;
+        color: #495057;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h3>📊 Salary Slip Generator</h3>
+
+      <div class="conversion-type">
+        <button type="button" class="type-btn" id="salaryBtn">
+          Salary Slip
+        </button>
+      </div>
+
+      <form id="converterForm">
+        <div class="form-group">
+          <label for="excelFile">Select Excel File (.xlsx, .xls) of Employee Data</label>
+          <input
+            type="file"
+            id="excelFile"
+            name="excelFile"
+            accept=".xlsx,.xls"
+            required
+          />
+          <div id="fileInfo" class="file-info" style="display: none"></div>
+        </div>
+
+        <!-- Salary Slip Options -->
+        <div id="salaryOptions">
+          <div class="form-group">
+            <label for="companyName">Company Name</label>
+            <input
+              type="text"
+              id="companyName"
+              name="companyName"
+              placeholder="Enter company name"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="companyAddress">Company Address</label>
+            <input
+              type="text"
+              id="companyAddress"
+              name="companyAddress"
+              placeholder="Enter company address"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="month">Pay Period</label>
+            <input
+              type="text"
+              id="month"
+              name="month"
+              placeholder="e.g., August 2025"
+            />
+          </div>
+
+          <div class="form-group">
+            <div class="checkbox-group">
+              <input type="checkbox" id="separatePdfs" name="separatePdfs" />
+              <label for="separatePdfs"
+                >Generate separate PDF for each employee (ZIP file)</label
+              >
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="convert-btn"
+          id="convertBtn"
+          onclick="handleSubmit()"
+        >
+          Generate Salary Slip
+        </button>
+      </form>
+
+      <div id="status" class="status" style="display: none"></div>
+    </div>
+
+    <script>
+      const form = document.getElementById("converterForm");
+      const fileInput = document.getElementById("excelFile");
+      const fileInfo = document.getElementById("fileInfo");
+      const status = document.getElementById("status");
+      const convertBtn = document.getElementById("convertBtn");
+      const salaryBtn = document.getElementById("salaryBtn");
+      const salaryOptions = document.getElementById("salaryOptions");
+
+      let currentMode = "salary";
+      salaryBtn.classList.add("active");
+      salaryOptions.style.display = "block";
+      convertBtn.textContent = "Generate Salary Slip";
+
+      // File input change handler
+      fileInput.addEventListener("change", function (e) {
+        const file = e.target.files[0];
+        if (file) {
+          fileInfo.style.display = "block";
+          fileInfo.innerHTML = `
+                    <strong>Selected:</strong> ${file.name}<br>
+                    <strong>Size:</strong> ${(file.size / 1024 / 1024).toFixed(
+                      2
+                    )} MB<br>
+                    <strong>Type:</strong> ${file.type || "Excel file"}
+                `;
+        } else {
+          fileInfo.style.display = "none";
+        }
+      });
+
+      // Form submission handler
+      async function handleSubmit() {
+        const file = fileInput.files[0];
+        if (!file) {
+          showStatus("Please select an Excel file.", "error");
+          return;
+        }
+
+        // Validate file type
+        const allowedTypes = [
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "application/vnd.ms-excel",
+        ];
+
+        if (
+          !allowedTypes.includes(file.type) &&
+          !file.name.match(/\.(xlsx|xls)$/i)
+        ) {
+          showStatus(
+            "Please select a valid Excel file (.xlsx or .xls).",
+            "error"
+          );
+          return;
+        }
+
+        // Validate file size (10MB limit)
+        if (file.size > 10 * 1024 * 1024) {
+          showStatus("File size must be less than 10MB.", "error");
+          return;
+        }
+
+        // Show loading state
+        convertBtn.disabled = true;
+        const loadingText = "Generating Salary Slip...";
+        convertBtn.innerHTML = `<span class="spinner"></span>${loadingText}`;
+        const statusText = "Generating salary slip...";
+        showStatus(statusText, "loading");
+
+        try {
+          const formData = new FormData();
+          formData.append("excelFile", file);
+
+          // Salary slip mode
+          const endpoint = "/api/salary-slip";
+          let filename = "salary-slips.pdf";
+
+          const companyName = document.getElementById("companyName").value;
+          if (companyName) {
+            formData.append("companyName", companyName);
+          }
+
+          const companyAddress =
+            document.getElementById("companyAddress").value;
+          if (companyAddress) {
+            formData.append("companyAddress", companyAddress);
+          }
+
+          const month = document.getElementById("month").value;
+          if (month) {
+            formData.append("month", month);
+          }
+
+          const separatePdfs = document.getElementById("separatePdfs").checked;
+          if (separatePdfs) {
+            formData.append("separate", "true");
+            filename = "salary-slips-separate.zip";
+          }
+
+          const response = await fetch(endpoint, {
+            method: "POST",
+            body: formData,
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message || "Conversion failed");
+          }
+
+          // Get the PDF blob
+          const blob = await response.blob();
+
+          // Create download link
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          if (filename.endsWith(".zip")) {
+            a.download = `${filename.split(".")[0]}-${
+              new Date().toISOString().split("T")[0]
+            }.zip`;
+          } else {
+            a.download = `${filename.split(".")[0]}-${
+              new Date().toISOString().split("T")[0]
+            }.pdf`;
+          }
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          window.URL.revokeObjectURL(url);
+
+          let successMessage =
+            "PDF generated successfully! Download started.";
+
+          if (separatePdfs) {
+            successMessage =
+              "Salary slips generated successfully! ZIP file with separate PDFs downloaded.";
+          } else {
+            successMessage =
+              "Salary slip generated successfully! Combined PDF downloaded.";
+          }
+
+          showStatus(successMessage, "success");
+        } catch (error) {
+          console.error("Error:", error);
+          showStatus(`Error: ${error.message}`, "error");
+        } finally {
+          // Reset button state
+          convertBtn.disabled = false;
+          convertBtn.innerHTML = "Generate Salary Slip";
+        }
+      }
+
+      function showStatus(message, type) {
+        status.style.display = "block";
+        status.className = `status ${type}`;
+        status.innerHTML = message;
+
+        // Auto-hide success messages after 5 seconds
+        if (type === "success") {
+          setTimeout(() => {
+            status.style.display = "none";
+          }, 5000);
+        }
+      }
+
+      // Drag and drop functionality
+      const container = document.querySelector(".container");
+
+      ["dragenter", "dragover", "dragleave", "drop"].forEach((eventName) => {
+        container.addEventListener(eventName, preventDefaults, false);
+      });
+
+      function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+
+      ["dragenter", "dragover"].forEach((eventName) => {
+        container.addEventListener(eventName, highlight, false);
+      });
+
+      ["dragleave", "drop"].forEach((eventName) => {
+        container.addEventListener(eventName, unhighlight, false);
+      });
+
+      function highlight(e) {
+        container.style.border = "2px dashed #667eea";
+        container.style.backgroundColor = "#f0f4ff";
+      }
+
+      function unhighlight(e) {
+        container.style.border = "none";
+        container.style.backgroundColor = "white";
+      }
+
+      container.addEventListener("drop", handleDrop, false);
+
+      function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+
+        if (files.length > 0) {
+          fileInput.files = files;
+          fileInput.dispatchEvent(new Event("change"));
+        }
+      }
+    </script>
+  </body>
+</html>
