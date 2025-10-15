@@ -29,7 +29,7 @@ class ExcelParser {
       const jsonData = XLSX.utils.sheet_to_json(worksheet, {
         header: 1, // Use array format to preserve order
         defval: "", // Default value for empty cells
-        raw: false, // Convert all values to strings
+        raw: true, // Keep raw values to preserve large numbers
       });
 
       if (!jsonData || jsonData.length === 0) {
@@ -113,16 +113,47 @@ class ExcelParser {
   cleanHeader(header) {
     if (!header) return "column";
 
-    return (
-      header
-        .toString()
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9\s]/g, "") // Remove special characters
-        .replace(/\s+/g, "_") // Replace spaces with underscores
-        .replace(/^_+|_+$/g, "") || // Remove leading/trailing underscores
-      "column"
-    ); // Fallback if header becomes empty
+    // Map specific headers to standardized names
+    const headerMappings = {
+      "sr": "sr",
+      "name": "name",
+      "employee id": "employeeId",
+      "designation": "designation",
+      "department": "department",
+      "location": "location",
+      "date of joining": "dateOfJoining",
+      "payable days in pay period": "payableDays",
+      "lop days": "lopDays",
+      "bank name": "bankName",
+      "bank account number": "bankAccount",
+      "pan number": "pan",
+      "uan": "uan",
+      "pf number": "pfNumber",
+      "basic": "basic_salary",
+      "hra": "hra",
+      "telephone reimbursements": "telephone_reimbursements",
+      "other allowance": "other_allowance",
+      "conveyance allowance": "conveyance_allowance",
+      "pf employee contribution": "pf",
+      "professional tax": "professional_tax",
+      "esi - employee contribution": "esi",
+      "total deductions": "totalDeductions",
+      "net pay for the month": "netPay",
+      "expense reimbursements": "expenseReimbursements",
+      "total payable": "totalPayable",
+      "total earnings": "totalEarnings"
+    };
+
+    const cleanHeader = header
+      .toString()
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, "") // Remove special characters
+      .replace(/\s+/g, " ") // Normalize spaces
+      .trim();
+
+    // Return mapped header if found, otherwise use the cleaned version
+    return headerMappings[cleanHeader] || cleanHeader.replace(/\s+/g, "_");
   }
 
   /**
@@ -137,13 +168,22 @@ class ExcelParser {
 
     const stringValue = value.toString().trim();
 
-    // Check if it's a number
+    // Check if it's a date (including Excel serial date numbers)
+    if (typeof value === 'number' && value > 25569 && value < 100000) { // Excel date serial number (reasonable range)
+      const date = new Date((value - 25569) * 86400 * 1000);
+      return date.toISOString().split("T")[0]; // Return YYYY-MM-DD format
+    }
+
+    // Check if it's a number (but not a date)
     if (!isNaN(stringValue) && stringValue !== "") {
       const numValue = parseFloat(stringValue);
+      // For very large numbers (like UAN), keep as string to preserve precision
+      if (numValue > 999999999 || stringValue.includes('e') || stringValue.includes('E')) {
+        return stringValue;
+      }
       return Number.isInteger(numValue) ? parseInt(stringValue) : numValue;
     }
 
-    // Check if it's a date
     const dateValue = new Date(stringValue);
     if (
       !isNaN(dateValue.getTime()) &&

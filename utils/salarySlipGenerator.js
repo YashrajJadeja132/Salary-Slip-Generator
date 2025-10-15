@@ -333,7 +333,7 @@ class SalarySlipGenerator {
     const deductions = [
       { desc: "PF Employee Contribution", amount: employeeData.pf || 0 },
       { desc: "Professional Tax", amount: employeeData.professional_tax || 0 },
-      { desc: "ESI - Employee Contribution", amount: employeeData.esi || 0 },
+      { desc: "ESI - Employee Contribution", amount: employeeData.esi_employee_contribution || 0 },
       { desc: "", amount: "" },
       { desc: "", amount: "" },
     ];
@@ -350,15 +350,17 @@ class SalarySlipGenerator {
         width: leftColumnWidth - 120,
       });
       // Amount
-      doc
-        .font(this.fontPath)
-        .fontSize(10)
-        .text(
-          this.formatCurrency(deduction.amount),
-          doc.page.width - 160,
-          deductionsY,
-          { width: 100, align: "right" }
-        );
+      if (deduction.amount !== "") {
+        doc
+          .font(this.fontPath)
+          .fontSize(10)
+          .text(
+            this.formatCurrency(deduction.amount),
+            doc.page.width - 160,
+            deductionsY,
+            { width: 100, align: "right" }
+          );
+      }
       deductionsY += 20;
       totalDeductions += deduction.amount;
     });
@@ -507,11 +509,11 @@ class SalarySlipGenerator {
    */
   calculateTotalEarnings(employeeData) {
     return (
-      (employeeData.basicSalary || 0) +
+      (employeeData.basic_salary || 0) +
       (employeeData.hra || 0) +
-      (employeeData.telephoneReimbursements || 0) +
-      (employeeData.otherAllowance || 0) +
-      (employeeData.conveyanceAllowance || 0)
+      (employeeData.telephone_reimbursements || 0) +
+      (employeeData.other_allowance || 0) +
+      (employeeData.conveyance_allowance || 0)
     );
   }
 
@@ -521,7 +523,7 @@ class SalarySlipGenerator {
   calculateTotalDeductions(employeeData) {
     return (
       (employeeData.pf || 0) +
-      (employeeData.professionalTax || 0) +
+      (employeeData.professional_tax || 0) +
       (employeeData.esi || 0)
     );
   }
@@ -554,7 +556,11 @@ class SalarySlipGenerator {
       return await this.generateSalarySlip(excelData[0], options, monthName);
     } else {
       // Generate combined PDF for multiple employees
-      return await this.generateMultipleSalarySlips(excelData, options, monthName);
+      return await this.generateMultipleSalarySlips(
+        excelData,
+        options,
+        monthName
+      );
     }
   }
 
