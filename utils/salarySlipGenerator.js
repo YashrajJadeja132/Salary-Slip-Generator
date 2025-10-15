@@ -269,7 +269,6 @@ class SalarySlipGenerator {
       },
     ];
 
-    let totalEarnings = 0;
     let currentY = startY + 35;
 
     doc.fontSize(10).font("Helvetica");
@@ -289,7 +288,6 @@ class SalarySlipGenerator {
           { width: 100, align: "right" }
         );
       currentY += 20;
-      totalEarnings += earning.amount;
     });
 
     // Total Earnings line
@@ -306,7 +304,7 @@ class SalarySlipGenerator {
       .font(this.boldFontPath)
       .fontSize(10)
       .text(
-        this.formatCurrency(totalEarnings),
+        this.formatCurrency(employeeData.totalEarnings),
         rightColumnStart - 110,
         currentY + 5,
         { width: 100, align: "right" }
@@ -338,7 +336,7 @@ class SalarySlipGenerator {
       { desc: "", amount: "" },
     ];
 
-    let totalDeductions = 0;
+    let totalDeductions = employeeData.totalDeductions;
     let deductionsY = deductionsStartY + 35;
 
     doc.fontSize(10).font("Helvetica");
@@ -362,7 +360,6 @@ class SalarySlipGenerator {
           );
       }
       deductionsY += 20;
-      totalDeductions += deduction.amount;
     });
 
     // Total Deductions line
@@ -392,11 +389,9 @@ class SalarySlipGenerator {
    * Add net salary section
    */
   addNetSalary(doc, employeeData) {
-    const totalEarnings = this.calculateTotalEarnings(employeeData);
-    const totalDeductions = this.calculateTotalDeductions(employeeData);
-    const netSalary = totalEarnings - totalDeductions;
+    const netSalary = employeeData.netPay;
     const expenseReimbursements = employeeData.expenseReimbursements || 0;
-    const totalPayable = netSalary + expenseReimbursements;
+    const totalPayable = employeeData.totalPayable;
 
     const startY = doc.y;
 
