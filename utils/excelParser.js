@@ -168,12 +168,6 @@ class ExcelParser {
 
     const stringValue = value.toString().trim();
 
-    // Check if it's a date (including Excel serial date numbers)
-    if (typeof value === 'number' && value > 25569 && value < 100000) { // Excel date serial number (reasonable range)
-      const date = new Date((value - 25569) * 86400 * 1000);
-      return date.toISOString().split("T")[0]; // Return YYYY-MM-DD format
-    }
-
     // Check if it's a number (but not a date)
     if (!isNaN(stringValue) && stringValue !== "") {
       const numValue = parseFloat(stringValue);
